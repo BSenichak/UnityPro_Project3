@@ -80,6 +80,15 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""ChangeTarget"",
+                    ""type"": ""Button"",
+                    ""id"": ""876685e8-0796-45a4-803c-66e8fda2b5cc"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -247,6 +256,17 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
                     ""action"": ""Crouch"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a5d863c0-0f83-4f7f-be05-3260526b1046"",
+                    ""path"": ""<Keyboard>/q"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""ChangeTarget"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -261,6 +281,7 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         m_CharacterControlls_Fire = m_CharacterControlls.FindAction("Fire", throwIfNotFound: true);
         m_CharacterControlls_Use = m_CharacterControlls.FindAction("Use", throwIfNotFound: true);
         m_CharacterControlls_Crouch = m_CharacterControlls.FindAction("Crouch", throwIfNotFound: true);
+        m_CharacterControlls_ChangeTarget = m_CharacterControlls.FindAction("ChangeTarget", throwIfNotFound: true);
     }
 
     public void Dispose()
@@ -328,6 +349,7 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
     private readonly InputAction m_CharacterControlls_Fire;
     private readonly InputAction m_CharacterControlls_Use;
     private readonly InputAction m_CharacterControlls_Crouch;
+    private readonly InputAction m_CharacterControlls_ChangeTarget;
     public struct CharacterControllsActions
     {
         private @PlayerInputs m_Wrapper;
@@ -338,6 +360,7 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         public InputAction @Fire => m_Wrapper.m_CharacterControlls_Fire;
         public InputAction @Use => m_Wrapper.m_CharacterControlls_Use;
         public InputAction @Crouch => m_Wrapper.m_CharacterControlls_Crouch;
+        public InputAction @ChangeTarget => m_Wrapper.m_CharacterControlls_ChangeTarget;
         public InputActionMap Get() { return m_Wrapper.m_CharacterControlls; }
         public void Enable() { Get().Enable(); }
         public void Disable() { Get().Disable(); }
@@ -365,6 +388,9 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
             @Crouch.started += instance.OnCrouch;
             @Crouch.performed += instance.OnCrouch;
             @Crouch.canceled += instance.OnCrouch;
+            @ChangeTarget.started += instance.OnChangeTarget;
+            @ChangeTarget.performed += instance.OnChangeTarget;
+            @ChangeTarget.canceled += instance.OnChangeTarget;
         }
 
         private void UnregisterCallbacks(ICharacterControllsActions instance)
@@ -387,6 +413,9 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
             @Crouch.started -= instance.OnCrouch;
             @Crouch.performed -= instance.OnCrouch;
             @Crouch.canceled -= instance.OnCrouch;
+            @ChangeTarget.started -= instance.OnChangeTarget;
+            @ChangeTarget.performed -= instance.OnChangeTarget;
+            @ChangeTarget.canceled -= instance.OnChangeTarget;
         }
 
         public void RemoveCallbacks(ICharacterControllsActions instance)
@@ -412,5 +441,6 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         void OnFire(InputAction.CallbackContext context);
         void OnUse(InputAction.CallbackContext context);
         void OnCrouch(InputAction.CallbackContext context);
+        void OnChangeTarget(InputAction.CallbackContext context);
     }
 }

@@ -2,7 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-public class PlayerController : MonoBehaviour
+using Photon.Pun;
+public class PlayerController : MonoBehaviourPunCallbacks
 {
     [SerializeField] float rotateSpeed;
     PlayerInputs inputAction;
@@ -12,6 +13,10 @@ public class PlayerController : MonoBehaviour
     Vector3 currentMovement;
     Quaternion rotateDir;
     bool isRun, isWalk;
+
+    PhotonView pv;
+
+    [SerializeField] CameraFollow myCameraScript;
 
     void OnMovementActions(InputAction.CallbackContext context)
     {
@@ -23,6 +28,13 @@ public class PlayerController : MonoBehaviour
 
     private void Awake()
     {
+        pv = GetComponentInParent<PhotonView>();
+
+        if (!pv.IsMine)
+        {
+            Destroy(myCameraScript.gameObject);
+        }
+
         controller = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
         inputAction = new PlayerInputs();
@@ -31,16 +43,21 @@ public class PlayerController : MonoBehaviour
         inputAction.CharacterControlls.Movement.performed += OnMovementActions;
         inputAction.CharacterControlls.Movement.canceled += OnMovementActions;
 
+        inputAction.CharacterControlls.Movement.started += OnCameraMovment;
+        inputAction.CharacterControlls.Movement.performed += OnCameraMovment;
+        inputAction.CharacterControlls.Movement.canceled += OnCameraMovment;
+
         inputAction.CharacterControlls.Run.started += OnRun;
         inputAction.CharacterControlls.Run.canceled += OnRun;
+
     }
 
-    private void OnEnable()
+    public override void OnEnable()
     {
         inputAction.CharacterControlls.Enable();
     }
 
-    private void OnDisable()
+    public override void OnDisable()
     {
         inputAction.CharacterControlls.Disable();
     }
@@ -54,6 +71,7 @@ public class PlayerController : MonoBehaviour
                 rotateSpeed * Time.deltaTime);
             transform.rotation = rotateDir;
         }
+        //controller.Move(Vector3.down * 9.81f);
     }
 
 
@@ -72,12 +90,26 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (!pv.IsMine) return;
         AnimationControl();
         PlayerRotate();
     }
 
     private void FixedUpdate()
     {
+        if (!pv.IsMine) return;
         controller.Move(currentMovement * Time.fixedDeltaTime);
+    }
+
+    void OnCameraMovment(InputAction.CallbackContext context)
+    {
+        myCameraScript.SetOffset(currentMovement);
+    }
+
+    public void Respawn()
+    {
+        controller.enabled = false;
+        transform.position = Vector3.up;
+        controller.enabled = true;
     }
 }
