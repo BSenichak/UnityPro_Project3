@@ -21,6 +21,13 @@ public class Bullet : MonoBehaviour
         if (!pv.IsMine) return;
         if (other.gameObject.CompareTag("Player"))
         {
+            // TODO: Фікс само дамагу
+            var targetPv = other.GetComponentInParent<PhotonView>();
+            if (targetPv != null && targetPv.Owner != null && pv != null)
+            {
+                if (targetPv.Owner == pv.Owner) return;
+            }
+            // end
 
             other.GetComponentInParent<PlayerSettings>().
                 TakeDamage(info.damage);
